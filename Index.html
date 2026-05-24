@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GIGA BOT </title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Orbitron',sans-serif;
+}
+
+body{
+background:#030712;
+overflow:hidden;
+color:white;
+height:100vh;
+display:flex;
+}
+
+::-webkit-scrollbar{
+width:6px;
+}
+
+::-webkit-scrollbar-thumb{
+background:#00ffff88;
+border-radius:10px;
+}
+
+.sidebar{
+width:280px;
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(25px);
+border-right:1px solid rgba(255,255,255,0.08);
+padding:20px;
+overflow-y:auto;
+}
+
+.logo{
+font-size:30px;
+font-weight:900;
+text-align:center;
+margin-bottom:25px;
+background:linear-gradient(90deg,#00ffff,#ff00ff,#00ff99);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.menu button{
+width:100%;
+padding:14px;
+margin:8px 0;
+border:none;
+border-radius:14px;
+background:rgba(255,255,255,0.06);
+color:white;
+cursor:pointer;
+font-size:14px;
+transition:0.3s;
+}
+
+.menu button:hover{
+transform:translateX(5px);
+background:#00ffff33;
+box-shadow:0 0 15px #00ffff55;
+}
+
+.main{
+flex:1;
+display:flex;
+flex-direction:column;
+position:relative;
+overflow:hidden;
+}
+
+.topbar{
+height:75px;
+background:rgba(255,255,255,0.04);
+backdrop-filter:blur(20px);
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:0 20px;
+border-bottom:1px solid rgba(255,255,255,0.08);
+z-index:10;
+}
+
+.topbar h1{
+font-size:20px;
+}
+
+.top-right{
+display:flex;
+gap:10px;
+align-items:center;
+}
+
+.top-right input,
+.top-right select{
+padding:10px;
+border:none;
+border-radius:12px;
+background:#111827;
+color:white;
+}
+
+.chat-area{
+flex:1;
+overflow-y:auto;
+padding:20px;
+position:relative;
+}
+
+.message{
+max-width:80%;
+padding:18px;
+margin:12px 0;
+border-radius:18px;
+line-height:1.6;
+animation:fade 0.4s ease;
+}
+
+@keyframes fade{
+from{
+opacity:0;
+transform:translateY(20px);
+}
+to{
+opacity:1;
+transform:translateY(0px);
+}
+}
+
+.user{
+background:#00ffff22;
+margin-left:auto;
+border:1px solid #00ffff33;
+}
+
+.ai{
+background:#ff00ff22;
+border:1px solid #ff00ff33;
+}
+
+.input-area{
+display:flex;
+padding:18px;
+gap:12px;
+background:rgba(255,255,255,0.03);
+backdrop-filter:blur(15px);
+border-top:1px solid rgba(255,255,255,0.08);
+}
+
+textarea{
+flex:1;
+height:75px;
+resize:none;
+padding:15px;
+border:none;
+border-radius:18px;
+background:#111827;
+color:white;
+font-size:15px;
+outline:none;
+}
+
+.send-btn{
+width:110px;
+border:none;
+border-radius:18px;
+cursor:pointer;
+font-weight:bold;
+background:linear-gradient(90deg,#00ffff,#ff00ff);
+color:white;
+font-size:15px;
+transition:0.3s;
+}
+
+.send-btn:hover{
+transform:scale(1.05);
+}
+
+.glow1{
+position:absolute;
+width:500px;
+height:500px;
+background:#00ffff33;
+filter:blur(120px);
+border-radius:50%;
+top:-100px;
+left:-100px;
+animation:move1 7s infinite alternate;
+}
+
+.glow2{
+position:absolute;
+width:500px;
+height:500px;
+background:#ff00ff22;
+filter:blur(120px);
+border-radius:50%;
+bottom:-150px;
+right:-150px;
+animation:move2 7s infinite alternate;
+}
+
+@keyframes move1{
+from{
+transform:translateY(0px);
+}
+to{
+transform:translateY(80px);
+}
+}
+
+@keyframes move2{
+from{
+transform:translateX(0px);
+}
+to{
+transform:translateX(-100px);
+}
+}
+
+.card{
+background:rgba(255,255,255,0.05);
+padding:15px;
+border-radius:18px;
+margin-top:20px;
+}
+
+.card h3{
+margin-bottom:12px;
+}
+
+.small-btn{
+padding:10px 12px;
+margin:5px;
+border:none;
+border-radius:10px;
+background:#1f2937;
+color:white;
+cursor:pointer;
+}
+
+.small-btn:hover{
+background:#00ffff33;
+}
+
+.status-bar{
+display:flex;
+gap:10px;
+margin-top:15px;
+flex-wrap:wrap;
+}
+
+.status{
+padding:8px 12px;
+border-radius:12px;
+background:#111827;
+font-size:12px;
+}
+
+canvas{
+position:absolute;
+top:0;
+left:0;
+z-index:-2;
+}
+
+@media(max-width:900px){
+
+.sidebar{
+display:none;
+}
+
+.topbar h1{
+font-size:15px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="sidebar">
+
+<div class="logo">
+GOD AI
+</div>
+
+<div class="menu">
+
+<button>AI Chat</button>
+<button>Image Generator</button>
+<button>Video Generator</button>
+<button>AI Website Builder</button>
+<button>AI App Creator</button>
+<button>AI Game Studio</button>
+<button>Voice Assistant</button>
+<button>AI Agents</button>
+<button>Code Generator</button>
+<button>AI Terminal</button>
+<button>Memory Database</button>
+<button>Cloud Workspace</button>
+<button>3D UI Mode</button>
+<button>Hologram System</button>
+<button>AI Automation</button>
+<button>AI Browser</button>
+<button>AI Research</button>
+<button>AI Vision</button>
+
+</div>
+
+<div class="card">
+
+<h3>AI Modes</h3>
+
+<button class="small-btn">Developer</button>
+<button class="small-btn">Creative</button>
+<button class="small-btn">Research</button>
+<button class="small-btn">Ultra AI</button>
+<button class="small-btn">God Mode</button>
+
+</div>
+
+<div class="card">
+
+<h3>System Status</h3>
+
+<div class="status-bar">
+<div class="status">ONLINE</div>
+<div class="status">AI ACTIVE</div>
+<div class="status">VOICE READY</div>
+<div class="status">MEMORY ON</div>
+</div>
+
+</div>
+
+</div>
+
+<div class="main">
+
+<div class="glow1"></div>
+<div class="glow2"></div>
+
+<div class="topbar">
+
+<h1>SUPER FUTURISTIC AI SYSTEM</h1>
+
+<div class="top-right">
+
+<select id="model">
+<option>openai/gpt-4o-mini</option>
+<option>anthropic/claude-3-opus</option>
+<option>google/gemini-pro</option>
+<option>mistralai/mistral-large</option>
+</select>
+
+<input type="password" id="apikey" placeholder="OpenRouter API Key">
+
+</div>
+
+</div>
+
+<div class="chat-area" id="chatArea">
+
+<div class="message ai">
+
+👑 Welcome Sir...<br><br>
+
+I am your GOD TIER AI System.<br><br>
+
+Capabilities:
+<ul>
+<li>Generate Websites</li>
+<li>Create Games</li>
+<li>Build Apps</li>
+<li>Generate Images</li>
+<li>Generate Videos</li>
+<li>Code Any Language</li>
+<li>AI Voice Assistant</li>
+<li>Research System</li>
+<li>Future AI Interface</li>
+<li>Automation</li>
+</ul>
+
+</div>
+
+</div>
+
+<div class="input-area">
+
+<textarea id="prompt" placeholder="Command your GOD AI..."></textarea>
+
+<button class="send-btn" onclick="startVoice()">🎤</button>
+
+<button class="send-btn" onclick="sendMessage()">
+SEND
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+const chatArea = document.getElementById("chatArea");
+
+async function sendMessage(){
+
+const prompt = document.getElementById("prompt").value;
+const apiKey = document.getElementById("apikey").value;
+const model = document.getElementById("model").value;
+
+if(!prompt) return;
+
+chatArea.innerHTML += `
+<div class="message user">${prompt}</div>
+`;
+
+document.getElementById("prompt").value = "";
+
+chatArea.innerHTML += `
+<div class="message ai" id="loading">
+⚡ AI THINKING...
+</div>
+`;
+
+chatArea.scrollTop = chatArea.scrollHeight;
+
+try{
+
+const response = await fetch(
+"https://openrouter.ai/api/v1/chat/completions",
+{
+method:"POST",
+headers:{
+"Authorization":"Bearer " + apiKey,
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+model:model,
+messages:[
+{
+role:"system",
+content:`
+You are GOD TIER FUTURISTIC AI.
+You help create:
+apps,
+games,
+websites,
+images,
+videos,
+automation,
+advanced coding,
+AI tools,
+futuristic UI.
+`
+},
+{
+role:"user",
+content:prompt
+}
+]
+})
+});
+
+const data = await response.json();
+
+document.getElementById("loading").remove();
+
+chatArea.innerHTML += `
+<div class="message ai">
+${data.choices[0].message.content}
+</div>
+`;
+
+chatArea.scrollTop = chatArea.scrollHeight;
+
+saveMemory(prompt);
+
+}catch(err){
+
+document.getElementById("loading").innerHTML =
+"ERROR : " + err.message;
+
+}
+
+}
+
+function saveMemory(text){
+
+let memory = JSON.parse(localStorage.getItem("god_memory")) || [];
+
+memory.push(text);
+
+localStorage.setItem(
+"god_memory",
+JSON.stringify(memory)
+);
+
+}
+
+function startVoice(){
+
+const recognition =
+new(window.SpeechRecognition ||
+window.webkitSpeechRecognition)();
+
+recognition.lang = "en-US";
+
+recognition.start();
+
+recognition.onresult = function(event){
+
+document.getElementById("prompt").value =
+event.results[0][0].transcript;
+
+};
+
+}
+
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+for(let i=0;i<120;i++){
+
+particles.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+r:Math.random()*2,
+dx:(Math.random()-0.5),
+dy:(Math.random()-0.5)
+});
+
+}
+
+function animate(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+particles.forEach(p=>{
+
+ctx.beginPath();
+ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+ctx.fillStyle="#00ffff";
+ctx.fill();
+
+p.x += p.dx;
+p.y += p.dy;
+
+if(p.x<0 || p.x>canvas.width)
+p.dx *= -1;
+
+if(p.y<0 || p.y>canvas.height)
+p.dy *= -1;
+
+});
+
+requestAnimationFrame(animate);
+
+}
+
+animate();
+
+</script>
+
+</body>
+</html>
